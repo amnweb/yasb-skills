@@ -2,7 +2,7 @@
 name: yasb
 description: Writes, fixes and packs widgets, themes and layouts for YASB 3, the Qt Quick status bar for Windows. Use when the user asks for a YASB widget or a QML widget for the YASB bar, a YASB theme or layout, the bars and widgets in YASB's config.yaml, or an addon with a manifest.json for yasb-addons. Not for YASB 2 widgets, which are Python and CSS.
 license: MIT
-compatibility: YASB 3.0 or newer, on Windows. scripts/check.py compiles QML only with the YASB repository and its Python packages.
+compatibility: YASB 3.0 or newer, on Windows. scripts/check.py compiles QML against the YASB repository or an installed YASB, with Python and PyQt6.
 ---
 
 # YASB 3: widgets, themes and layouts
@@ -39,18 +39,19 @@ Each one is a mistake that breaks a widget or makes it look wrong.
 3. **Popups.** `BackdropPopup` (`import Yasb.Common`) needs `theme:`. Without it the widget doesn't load. Also set
    `font`, `anchor` (the widget, so a click on it closes the popup instead of opening another), `backdropItem`, and
    `enter` and `exit` animations. Place it with a `placePopup()` like the template's, and add
-   `Component.onDestruction: popup.hide()`, as the popup is a separate window. A `Shape` in the popup whose path never
-   changes needs `path: popup.visible ? ... : ""`, or it's blank after the popup reopens.
+   `Component.onDestruction: popup.hide()`, as the popup is a separate window.
 4. **Menus and combo boxes in a popup.** `popupType: Popup.Window`, `closePolicy: Popup.CloseOnEscape |
    Popup.CloseOnPressOutsideParent`, `onAboutToShow: contentItem.Window.window?.raise()`, and open it from its button
    with a toggle that lines up the right edges, as in the template. With `Popup.Item` the menu is cut at the popup's
    edge. With the default closePolicy a click on its button closes it and opens it again. A `ComboBox` in a popup gets
-   `popup.popupType: Popup.Window`.
+   `popup.popupType: Popup.Window`. Don't call `requestActivate()` in a menu's `onClosed`: after a click outside, it
+   takes the focus back and the popup stays open.
 5. **Ids.** Never give an id the name of a property of an item it is used inside. In a `MenuItem`, `display` means
    `MenuItem.display`, not an object with the id `display`. In a `BackdropPopup`, `content` is its own property. qmllint
    reports these as `id-shadows-member`.
 6. **Icons.** Glyphs are Segoe Fluent Icons, written in QML as `"\uXXXX"` escape text. Never paste the raw character,
-   which is invisible and breaks when the file is edited. Check the saved file holds a backslash and a `u`.
+   which is invisible and breaks when the file is edited. A tool that writes files can turn `"\ue70b"` into the raw
+   character, so after each write search the file for characters U+E000 to U+F8FF; `scripts/check.py` reports them.
 7. **Text.** On the bar use `Label` from QtQuick.Controls, which takes the bar's font. In a popup set each `Text`'s font
    and colour from the settings.
 8. **Services cost.** Services that scan or poll have a setting such as `watching` or `active`. Bind it to
@@ -61,24 +62,39 @@ Each one is a mistake that breaks a widget or makes it look wrong.
    An addon is `widgets\<login>.<name>\<Name>.qml`, listed by its id. Other files the widget needs sit beside it and
    are found with `Qt.resolvedUrl("file")`. Never edit YASB's own files in its install folder: `yasbc addons install
    <Widget>` gives the user a copy to change.
-10. **YASB 2.** YASB 2 widgets are Python with CSS, and its config.yaml names widgets with a `type` such as
+10. **Data.** Keep a widget's data with [FileStore](references/api/type-filestore.md) in `%LOCALAPPDATA%\YASB` or the
+    config folder, never in the widget's folder, which an addon update replaces. Qt's `Settings` writes only INI, and
+    `XMLHttpRequest` can't read local files. Call FileStore directly: no `typeof` checks or fallbacks for a YASB
+    without it. Data every bar shows goes in a `pragma Singleton` file with a `qmldir`, as
+    [One copy for every bar](references/guide-writing-widgets.md#one-copy-for-every-bar) shows.
+11. **Paddings.** The FluentWinUI3 style sets each side's padding, so `padding`, `horizontalPadding` and
+    `verticalPadding` on a `Button`, `ToolButton`, `CheckBox` or `ItemDelegate` change nothing. Set `leftPadding`,
+    `rightPadding`, `topPadding` and `bottomPadding`.
+12. **YASB 2.** YASB 2 widgets are Python with CSS, and its config.yaml names widgets with a `type` such as
     `"yasb.clock.ClockWidget"`. None of this skill applies to them, and YASB 3 can't read a YASB 2 config: say so.
 
 ## Check your work
 
-1. **Compile.** With the YASB repository and its packages (`pip install -e <repo>`), run `scripts/check.py` from this
-   skill's folder (in Claude Code, `${CLAUDE_SKILL_DIR}/scripts/check.py`):
+1. **Compile.** Run `scripts/check.py` from this skill's folder (in Claude Code,
+   `${CLAUDE_SKILL_DIR}/scripts/check.py`). `--yasb` is the YASB repository, with its packages installed
+   (`pip install -e <repo>`), or YASB's install folder, such as `C:\Program Files\YASB`, with a Python of the same
+   version that has PyQt6 and YASB's other packages:
 
    ```
-   python scripts/check.py <widget folder or .qml file> --yasb <path to the YASB repository>
+   python scripts/check.py <widget folder or .qml file> --yasb <YASB repository or install folder>
    ```
 
-   It compiles every QML file against YASB's types without running it, and checks `manifest.json` and the file names.
-   Without `--yasb` it checks only the manifest and the files.
+   It compiles every QML file against YASB's types without running it, and checks `manifest.json`, the file names and
+   raw icon characters. Without `--yasb` it checks only the manifest and the files. It doesn't run JavaScript, so a
+   type a function uses only when called, like `FileStore`, isn't checked.
 2. **Run.** While `watch: true` (the default) and YASB runs, saving a widget, theme or layout loads it again. Any QML
    error goes to `yasb.log` in the config folder (`yasbc log` follows it). After saving, read the new lines and fix
-   until none name the file. Ask the user before starting, restarting or closing YASB.
-3. **qmllint**, when Qt is installed: `qmllint --json - <file>` lists more than its plain output. Imports from
+   until none name the file. A singleton isn't loaded again when saved, and a file added to a widget's folder while
+   YASB runs logs `File name case mismatch`: both need a restart. Ask the user before starting, restarting or closing
+   YASB.
+3. **Outside a bar.** A test can't create a `BarBase`, which needs a context from YASB's Python. Test a copy of the
+   widget whose `bar` is declared as a `QtObject`, and pass one with `theme` and `edge`.
+4. **qmllint**, when Qt is installed: `qmllint --json - <file>` lists more than its plain output. Imports from
    `import Yasb` need YASB's generated type information to be checked.
 
 ## Addons

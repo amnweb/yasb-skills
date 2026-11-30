@@ -46,7 +46,7 @@ bars:
 
 The bar now shows "Hello". YASB sizes the widget to the bar's height, or its width on a bar at the left or right, and
 `implicitWidth` tells it how much space the widget needs along the bar. A `Label` uses the theme's bar font by default.
-With `watch` on, the bar reloads the file every time you save it. If the file has an error, an alert shows it and the
+The bar reloads the file every time you save it. If the file has an error, an alert shows it and the
 bar keeps the previous version.
 
 ## Data from a service
@@ -343,13 +343,65 @@ YASB reads `.env` when it starts, so reload YASB after you change it.
 A widget's folder can hold more files, such as icons or sounds. `Qt.resolvedUrl()` resolves paths relative to the widget
 file: `Image { source: Qt.resolvedUrl("icon.svg") }`, or `Notifier.playSound(Qt.resolvedUrl("ding.wav"))`.
 
+## Keep data in a file
+
+[FileStore](api/type-filestore.md) reads and writes text files, so a widget can keep its own data. This one keeps an
+object as JSON, read once when the widget loads and written when the data changes:
+
+```qml
+readonly property string file: "%LOCALAPPDATA%\\YASB\\mywidget.json"
+property var data: JSON.parse(FileStore.read(file) || "{}")
+
+function save() {
+    FileStore.write(file, JSON.stringify(data, null, 2))
+}
+```
+
+Keep the file in `%LOCALAPPDATA%\YASB` or your config folder, not in the widget's folder: an addon's folder is replaced
+when the addon updates. When a widget is on several bars, each bar has its own copy of it, so let one of them write, or
+keep the data in a [singleton](#one-copy-for-every-bar) that every copy shares.
+
+## One copy for every bar
+
+Each bar has its own copy of a widget. To share data between them, such as a list the user edits, put it in a
+singleton: a QML file created once, which every copy uses. YASB runs all bars in one QML engine, so all bars get the
+same object.
+
+Add the singleton file and a `qmldir` file to the widget's folder:
+
+```text
+widgets\Counter\Counter.qml
+widgets\Counter\CounterStore.qml
+widgets\Counter\qmldir
+```
+
+```text
+singleton CounterStore 1.0 CounterStore.qml
+Counter 1.0 Counter.qml
+```
+
+```qml
+// CounterStore.qml
+pragma Singleton
+import QtQuick
+
+QtObject {
+    property int clicks: 0
+}
+```
+
+The widget uses it by its name, without an import: `CounterStore.clicks++` on one bar changes it on every bar.
+
+YASB doesn't load a singleton again when you save it. Restart YASB after you change it.
+
 ## What a widget can use
 
 - **Services**, from `import Yasb`: one type for each thing YASB reads, such as the CPU, the battery, the media playing
   or your windows. Each one has a page in the sidebar, under **Services**.
 - **Utilities**, from `import Yasb`: [Process](api/service-process.md) runs a program, [Hotkey](api/type-hotkey.md) registers
-  a global shortcut, [Notifier](api/type-notifier.md) shows toasts and plays sounds, and
-  [Environment](api/type-environment.md) reads environment variables.
+  a global shortcut, [Notifier](api/type-notifier.md) shows toasts and plays sounds,
+  [Environment](api/type-environment.md) reads environment variables, and [FileStore](api/type-filestore.md) reads and
+  writes files.
 - **Popups**, from `import Yasb.Common`: [BackdropPopup](api/type-backdroppopup.md), and
   [LoadingLine](api/type-loadingline.md), a loading indicator for popups.
 - **The bar and its theme**, from `import Yasb.Bar` and `import Yasb.Themes`: the `bar` property is a

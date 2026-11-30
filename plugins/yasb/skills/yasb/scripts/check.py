@@ -1,10 +1,12 @@
 """Checks a YASB widget, theme, layout or addon folder before it is used or shared.
 
-python check.py <folder or .qml file> [--yasb <path to the YASB repository>]
+python check.py <folder or .qml file> [--yasb <YASB repository or install folder>]
 
-Always: manifest.json against yasb-addons' rules, the QML file's name, and files an addon can't hold.
-With --yasb: compiles every QML file against YASB's QML types, as yasb-addons does; needs YASB's Python packages
-(pip install -e <yasb repository>). Nothing is created, so no QML runs.
+Always: manifest.json against yasb-addons' rules, the QML file's name, files an addon can't hold, and raw icon
+characters in QML files.
+With --yasb: compiles every QML file against YASB's QML types, as yasb-addons does. With the repository it needs
+YASB's Python packages (pip install -e <yasb repository>); with the install folder, a Python of YASB's version with
+PyQt6 and YASB's other packages. Nothing is created, so no QML runs.
 Exit code 0 when all is well, 1 when something is wrong.
 """
 
@@ -69,14 +71,38 @@ def check_files(folder: Path) -> list[str]:
     return [f"an addon can't hold .exe or .dll files: {', '.join(programs)}"] if programs else []
 
 
+def check_icons(files: list[Path]) -> list[str]:
+    """Raw Private Use Area characters, which a QML file must hold as \\uXXXX text."""
+    problems = []
+    for file in files:
+        for number, line in enumerate(file.read_text(encoding="utf-8-sig").splitlines(), 1):
+            for char in sorted({c for c in line if "\ue000" <= c <= "\uf8ff"}):
+                problems.append(
+                    f"{file.name}:{number} holds the raw icon character U+{ord(char):04X}; write \\u{ord(char):04x}"
+                )
+    return problems
+
+
 def compile_errors(files: list[Path], yasb: Path) -> list[str]:
-    source = yasb / "src"
-    if not (source / "core" / "qml_types.py").is_file():
-        return [f"--yasb must be the YASB repository, with src/core/qml_types.py: {yasb}"]
+    source, library = yasb / "src", yasb / "lib" / "library.zip"
+    if (source / "core" / "qml_types.py").is_file():
+        qml = None
+    elif library.is_file() and (yasb / "core" / "qml").is_dir():
+        version = f"python{sys.version_info.major}{sys.version_info.minor}.dll"
+        if not (yasb / version).is_file():
+            found = ", ".join(path.name for path in yasb.glob("python3?*.dll") if path.name != "python3.dll")
+            return [f"YASB in {yasb} runs on {found or 'another Python'}; run check.py with that version"]
+        qml = yasb / "core" / "qml"
+    else:
+        return [f"--yasb must be the YASB repository (src/core/qml_types.py) or its install folder: {yasb}"]
     # A config folder of its own, so the user's is never read or written
     os.environ["YASB_CONFIG_HOME"] = tempfile.mkdtemp(prefix="yasb-check-")
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    sys.path.insert(0, str(source))
+    if qml is None:
+        sys.path.insert(0, str(source))
+    else:
+        # Last, so PyQt6 and the other packages come from this Python, and YASB's own code from its library
+        sys.path.append(str(library))
     from core.qml_types import register_qml_types  # type: ignore
     from PyQt6.QtCore import QUrl
     from PyQt6.QtGui import QGuiApplication
@@ -86,7 +112,7 @@ def compile_errors(files: list[Path], yasb: Path) -> list[str]:
     app = QGuiApplication([])
     register_qml_types()
     engine = QQmlEngine()
-    engine.addImportPath(QML_IMPORT_PATH)
+    engine.addImportPath(str(qml) if qml is not None else QML_IMPORT_PATH)
     errors: list[str] = []
     for file in files:
         component = QQmlComponent(engine, QUrl.fromLocalFile(str(file.resolve())))
@@ -100,7 +126,9 @@ def compile_errors(files: list[Path], yasb: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check a YASB widget, theme, layout or addon folder.")
     parser.add_argument("path", type=Path, help="the folder, or one .qml file")
-    parser.add_argument("--yasb", type=Path, help="the YASB repository, to compile the QML against YASB's types")
+    parser.add_argument(
+        "--yasb", type=Path, help="the YASB repository or install folder, to compile the QML against YASB's types"
+    )
     args = parser.parse_args()
     path: Path = args.path
     folder = path if path.is_dir() else path.parent
@@ -109,6 +137,7 @@ def main() -> int:
         print(f"No QML file in {path}")
         return 1
     problems = check_manifest(folder) + check_files(folder) if path.is_dir() else []
+    problems += check_icons(files)
     if args.yasb:
         problems += compile_errors(files, args.yasb)
     for problem in problems:

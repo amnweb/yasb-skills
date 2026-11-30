@@ -12,12 +12,7 @@ written:
 yasbc log
 ```
 
-The log keeps errors and warnings from YASB and from your QML files, such as a typo in a widget. For more detail,
-set `debug: true` in `config.yaml`:
-
-```yaml
-debug: true
-```
+The log keeps errors and warnings from YASB and from your QML files, such as a typo in a widget.
 
 When `yasb.log` reaches 1 MB, YASB starts a new one and keeps the last five as `yasb.log.1` to `yasb.log.5`.
 
@@ -53,7 +48,7 @@ Only one instance of YASB can run at a time. Starting it again while it's runnin
 
 ## Alerts while YASB runs
 
-With `watch` on, YASB loads each file again when you save it. A file with an error isn't used, and an alert says
+YASB loads each file again when you save it. A file with an error isn't used, and an alert says
 so:
 
 | Alert | What happened | What YASB does |
@@ -82,6 +77,8 @@ Some problems don't show an alert, only a warning in the log:
   [Layouts](guide-layouts.md#custom-slots).
 - A widget's shortcut isn't valid, or another app already uses it. See [Hotkey](api/type-hotkey.md).
 - A layout's `backdropShapes` isn't valid, so the bar has no blur. See [BarBase](api/type-barbase.md).
+- `File name case mismatch` for a widget file: the file was added to the widget's folder after YASB had read
+  that folder. Restart YASB.
 
 ## Icons are missing
 

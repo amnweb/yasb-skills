@@ -32,10 +32,10 @@ environment variable to that folder. Right-click YASB's tray icon and click **Op
 
 ## How YASB picks up your changes
 
-While `watch` is `true` in `config.yaml` (the default), YASB watches your config folder:
+YASB watches your config folder:
 
-- When you save `config.yaml`, YASB restarts with it. If the file has an error, YASB shows the error and keeps running
-  with the config it had.
+- When you save `config.yaml`, the bars are built again with it, without a restart. `update_check` applies the
+  next time YASB starts. If the file has an error, YASB shows the error and keeps running with the config it had.
 - When you save a QML file in the `widgets` folder, or the layout or theme that `config.yaml` names, the bars that use
   it load it again, without a restart. If the file has an error, YASB lists the errors and the bars keep the version
   they're showing.
@@ -43,12 +43,10 @@ While `watch` is `true` in `config.yaml` (the default), YASB watches your config
 - YASB reads `.env` when it starts. After you change it, right-click the tray icon and click **Reload YASB**, or run
   `yasbc reload`.
 
-With `watch: false`, changes only apply when you reload YASB.
-
 ## When something goes wrong
 
-YASB writes what it does to `yasb.log` in your config folder. Run `yasbc log` to follow it as it's written, and set
-`debug: true` in `config.yaml` for more detail. [Troubleshooting](guide-troubleshooting.md) explains the alerts YASB shows.
+YASB writes what it does to `yasb.log` in your config folder. Run `yasbc log` to follow it as it's written.
+[Troubleshooting](guide-troubleshooting.md) explains the alerts YASB shows.
 
 ## Next steps
 
