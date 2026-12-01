@@ -20,7 +20,7 @@ and layouts are QML files in that folder. Python services, from `import Yasb`, r
 | A layout | [guide-layouts.md](references/guide-layouts.md), and the Bar, BarBase, IslandBar and WidgetSlot files in [api.md](references/api.md) | [layout.qml](assets/layout.qml), [layout-slots.qml](assets/layout-slots.qml) |
 | Options of one of YASB's own widgets | [guide-widgets.md](references/guide-widgets.md) | `yasbc addons install <Widget>` |
 | Bars and widgets in config.yaml | [guide-configuration.md](references/guide-configuration.md) | |
-| Sharing as an addon | [guide-addons.md](references/guide-addons.md) and [Addons](#addons) below | |
+| Sharing as an addon | [guide-addons.md](references/guide-addons.md) and Addons below | |
 | Something doesn't load | [guide-troubleshooting.md](references/guide-troubleshooting.md) | |
 
 Read only the API files of the types you use. A property or function that isn't in its API file doesn't exist: don't
@@ -40,11 +40,15 @@ Each one is a mistake that breaks a widget or makes it look wrong.
    `font`, `anchor` (the widget, so a click on it closes the popup instead of opening another), `backdropItem`, and
    `enter` and `exit` animations. Place it with a `placePopup()` like the template's, and add
    `Component.onDestruction: popup.hide()`, as the popup is a separate window.
-4. **Menus and combo boxes in a popup.** `popupType: Popup.Window`, `closePolicy: Popup.CloseOnEscape |
-   Popup.CloseOnPressOutsideParent`, `onAboutToShow: contentItem.Window.window?.raise()`, and open it from its button
-   with a toggle that lines up the right edges, as in the template. With `Popup.Item` the menu is cut at the popup's
-   edge. With the default closePolicy a click on its button closes it and opens it again. A `ComboBox` in a popup gets
-   `popup.popupType: Popup.Window`. Don't call `requestActivate()` in a menu's `onClosed`: after a click outside, it
+4. **Menus and combo boxes in a popup.** A menu opened from one fixed button, as in the template:
+   `popupType: Popup.Window`, `closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent`,
+   `onAboutToShow: contentItem.Window.window?.raise()`, and a toggle that lines up the right edges. With the default
+   closePolicy a click on its button closes it and opens it again. A menu opened from the rows of a list or at the
+   pointer: `popupType: Popup.Item`, as YASB's Network, Launchpad and Taskbar do. A window menu that opens somewhere
+   new shows for a moment where it was last, so it flashes. An item menu can't reach past the popup's window and Qt
+   doesn't keep it inside the popup's surface: open it below or above the row, from the room left in the surface,
+   and close it in the popup's `onVisibleChanged` when the popup hides, or it shows again with it. A `ComboBox` in a
+   popup gets `popup.popupType: Popup.Window`. Don't call `requestActivate()` in a menu's `onClosed`: after a click outside, it
    takes the focus back and the popup stays open.
 5. **Ids.** Never give an id the name of a property of an item it is used inside. In a `MenuItem`, `display` means
    `MenuItem.display`, not an object with the id `display`. In a `BackdropPopup`, `content` is its own property. qmllint
@@ -58,19 +62,23 @@ Each one is a mistake that breaks a widget or makes it look wrong.
    `popup.visible` or `root.visible`, so they work only while seen. Lists from services are models: a delegate declares
    each row field as `required property`, and a function that acts on a row takes that row's field at the moment of the
    call.
-9. **Files.** A widget is `widgets\<Name>\<Name>.qml`, folder and file named the same, and `config.yaml` lists `<Name>`.
-   An addon is `widgets\<login>.<name>\<Name>.qml`, listed by its id. Other files the widget needs sit beside it and
-   are found with `Qt.resolvedUrl("file")`. Never edit YASB's own files in its install folder: `yasbc addons install
-   <Widget>` gives the user a copy to change.
-10. **Data.** Keep a widget's data with [FileStore](references/api/type-filestore.md) in `%LOCALAPPDATA%\YASB` or the
+9. **Lists.** Show a model with a `ListView`, and groups with `section.property` on a model kept in group order
+   (`SortFilterProxyModel` is still a technology preview). Don't filter one model with several `Repeater`s and
+   `visible`: a `Column` hidden behind another view isn't told when its rows hide, and keeps their space. A menu
+   opened from a row closes before the row is removed, or it's left without a parent and blocks clicks.
+10. **Files.** A widget is `widgets\<Name>\<Name>.qml`, folder and file named the same, and `config.yaml` lists `<Name>`.
+    An addon is `widgets\<login>.<name>\<Name>.qml`, listed by its id. Other files the widget needs sit beside it and
+    are found with `Qt.resolvedUrl("file")`. Never edit YASB's own files in its install folder: `yasbc addons install
+    <Widget>` gives the user a copy to change.
+11. **Data.** Keep a widget's data with [FileStore](references/api/type-filestore.md) in `%LOCALAPPDATA%\YASB` or the
     config folder, never in the widget's folder, which an addon update replaces. Qt's `Settings` writes only INI, and
     `XMLHttpRequest` can't read local files. Call FileStore directly: no `typeof` checks or fallbacks for a YASB
-    without it. Data every bar shows goes in a `pragma Singleton` file with a `qmldir`, as
-    [One copy for every bar](references/guide-writing-widgets.md#one-copy-for-every-bar) shows.
-11. **Paddings.** The FluentWinUI3 style sets each side's padding, so `padding`, `horizontalPadding` and
+    without it. Data every bar shows goes in a `pragma Singleton` file with a `qmldir`, as "One copy for every bar" in
+    [guide-writing-widgets.md](references/guide-writing-widgets.md) shows.
+12. **Paddings.** The FluentWinUI3 style sets each side's padding, so `padding`, `horizontalPadding` and
     `verticalPadding` on a `Button`, `ToolButton`, `CheckBox` or `ItemDelegate` change nothing. Set `leftPadding`,
     `rightPadding`, `topPadding` and `bottomPadding`.
-12. **YASB 2.** YASB 2 widgets are Python with CSS, and its config.yaml names widgets with a `type` such as
+13. **YASB 2.** YASB 2 widgets are Python with CSS, and its config.yaml names widgets with a `type` such as
     `"yasb.clock.ClockWidget"`. None of this skill applies to them, and YASB 3 can't read a YASB 2 config: say so.
 
 ## Check your work
