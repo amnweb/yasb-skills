@@ -39,7 +39,10 @@ Each one is a mistake that breaks a widget or makes it look wrong.
 3. **Popups.** `BackdropPopup` (`import Yasb.Common`) needs `theme:`. Without it the widget doesn't load. Also set
    `font`, `anchor` (the widget, so a click on it closes the popup instead of opening another), `backdropItem`, and
    `enter` and `exit` animations. Place it with a `placePopup()` like the template's, and add
-   `Component.onDestruction: popup.hide()`, as the popup is a separate window.
+   `Component.onDestruction: popup.hide()`, as the popup is a separate window. A complex popup that draws its own
+   shape and motion, like a panel that morphs or grows out of the bar, or one panel shared by several widgets, is a
+   `PopupWindow` (`import Yasb.Common`), used like any `Window`, never a plain `Window`, which keeps its graphics
+   memory after it hides.
 4. **Menus and combo boxes in a popup.** A menu opened from one fixed button, as in the template:
    `popupType: Popup.Window`, `closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent`,
    `onAboutToShow: contentItem.Window.window?.raise()`, and a toggle that lines up the right edges. With the default
