@@ -8,6 +8,7 @@
   "plugins": [
     {
       "name": "yasb",
+      "displayName": "YASB",
       "source": "./plugins/yasb",
       "description": "Write, fix and share YASB 3 widgets, themes and layouts",
       "author": {
