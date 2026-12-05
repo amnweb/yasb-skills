@@ -9,7 +9,13 @@
     {
       "name": "yasb",
       "source": "./plugins/yasb",
-      "description": "Write, fix and share YASB 3 widgets, themes and layouts"
+      "description": "Write, fix and share YASB 3 widgets, themes and layouts",
+      "author": {
+        "name": "amnweb",
+        "url": "https://github.com/amnweb"
+      },
+      "category": "development",
+      "homepage": "https://github.com/amnweb/yasb-skills"
     }
   ]
 }
