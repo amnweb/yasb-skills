@@ -6,7 +6,8 @@ Reads and writes text files.
 
 ## Example
 
-A counter that remembers how often you clicked it, in `%LOCALAPPDATA%\YASB\clicks.json`:
+A counter that remembers how often you clicked it, in its [DataFolder](type-datafolder.md),
+`%LOCALAPPDATA%\YASB\data\Clicks\clicks.json`:
 
 ```qml
 // %USERPROFILE%\.config\yasb\widgets\Clicks\Clicks.qml
@@ -14,16 +15,21 @@ import QtQuick
 import QtQuick.Controls
 import Yasb
 import Yasb.Bar
+import Yasb.Common
 
 Item {
     id: root
 
     required property BarBase bar
-    readonly property string file: "%LOCALAPPDATA%\\YASB\\clicks.json"
+    readonly property string file: dataFolder.file("clicks.json")
     property int clicks: JSON.parse(FileStore.read(file) || "{}").clicks ?? 0
 
     implicitWidth: label.implicitWidth
     implicitHeight: label.implicitHeight
+
+    DataFolder {
+        id: dataFolder
+    }
 
     Label {
         id: label
@@ -53,8 +59,8 @@ Each function takes a path in any of these forms:
 - A relative path, which is relative to your config folder: `data\\list.csv` is
   `%USERPROFILE%\.config\yasb\data\list.csv`.
 
-An addon's folder is replaced when the addon updates, so keep data an addon writes in `%LOCALAPPDATA%\YASB` or the
-config folder, not beside the widget.
+An addon's folder is replaced when the addon updates, so keep the data a widget writes in its
+[DataFolder](type-datafolder.md), not beside the widget.
 
 ## Reading and writing
 
@@ -87,5 +93,9 @@ written, which is logged.
 
 The full Windows path a path stands for, after its variables are replaced, such as to show the user where their data
 is. `""` for an empty path.
+
+#### dataPath(folder: DataFolder, name: string) : string
+
+What [DataFolder](type-datafolder.md)'s `file()` returns. Use `file()` instead.
 
 FileStore has no properties or signals.

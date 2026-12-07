@@ -73,8 +73,12 @@ Each one is a mistake that breaks a widget or makes it look wrong.
     An addon is `widgets\<login>.<name>\<Name>.qml`, listed by its id. Other files the widget needs sit beside it and
     are found with `Qt.resolvedUrl("file")`. Never edit YASB's own files in its install folder: `yasbc addons install
     <Widget>` gives the user a copy to change.
-11. **Data.** Keep a widget's data with [FileStore](references/api/type-filestore.md) in `%LOCALAPPDATA%\YASB` or the
-    config folder, never in the widget's folder, which an addon update replaces. Qt's `Settings` writes only INI, and
+11. **Data.** Keep a widget's data with [FileStore](references/api/type-filestore.md) in its
+    [DataFolder](references/api/type-datafolder.md) (`import Yasb.Common`): `DataFolder { id: dataFolder }`, then
+    `FileStore.read(dataFolder.file("state.json"))`. In a singleton whose root is a `QtObject`, it goes in a property:
+    `readonly property DataFolder dataFolder: DataFolder {}`. Don't name its id `data`, which shadows Item's `data`.
+    Never keep data in the widget's folder, which an addon update replaces, or in a file of your own choosing in
+    `%LOCALAPPDATA%\YASB`, where another widget can use the same name. Qt's `Settings` writes only INI, and
     `XMLHttpRequest` can't read local files. Call FileStore directly: no `typeof` checks or fallbacks for a YASB
     without it. Data every bar shows goes in a `pragma Singleton` file with a `qmldir`, as "One copy for every bar" in
     [guide-writing-widgets.md](references/guide-writing-widgets.md) shows.
@@ -117,7 +121,10 @@ An addon is a widget, theme, layout or config shared through yasb-addons or a Gi
   for each update), `released` (`YYYY-MM-DD`, not in the future), and `type` (`widget`, `theme`, `layout` or `config`)
   for an addon installed from its own repository.
 - The QML file is named after the part of the id after the dot, in any case: `amnweb.clock` is `Clock.qml`.
+- In a config, an addon it brings along, such as `widgets/amnweb.clock`, may keep its own `manifest.json`, but its `id`
+  must be the name of its folder, exactly. yasb-addons rejects the config otherwise.
 - No `.exe` or `.dll` files. Files and folders whose names start with a dot are left out.
+- Every file the addon writes goes in its DataFolder, as rule 11 says. yasb-addons requires it.
 - For yasb-addons: a ZIP of the folder, a square screenshot of at least 800x800, and an About text for the form,
   as [guide-addons.md](references/guide-addons.md) describes.
 - Say in the About what the addon reads, sends or runs, such as a token file or a web service.
