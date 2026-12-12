@@ -407,8 +407,8 @@ YASB doesn't load a singleton again when you save it. Restart YASB after you cha
 - **Utilities**, from `import Yasb`: [Process](api/service-process.md) runs a program, [Hotkey](api/type-hotkey.md) registers
   a global shortcut, [Notifier](api/type-notifier.md) shows toasts and plays sounds,
   [Environment](api/type-environment.md) reads environment variables, and [FileStore](api/type-filestore.md) reads and
-  writes files. [DataFolder](api/type-datafolder.md), from `import Yasb.Common`, gives a widget a folder for the files
-  it keeps.
+  writes files. [DataFolder](api/type-datafolder.md), from `import Yasb.Common`, gives a widget a folder for the files it
+  keeps.
 - **Popups**, from `import Yasb.Common`: [BackdropPopup](api/type-backdroppopup.md), a popup with a blurred background,
   [PopupWindow](api/type-popupwindow.md) for complex popups that draw their own shape and motion, and
   [LoadingLine](api/type-loadingline.md), a loading indicator for popups.
@@ -418,6 +418,22 @@ YASB doesn't load a singleton again when you save it. Restart YASB after you cha
 
 YASB's own widgets are in `core\qml\Yasb\Widgets` in YASB's folder, or in
 [YASB's repository](https://github.com/amnweb/yasb/tree/main/src/core/qml/Yasb/Widgets). Each one is a full example.
+
+## Set up your code editor
+
+Editors with QML support, such as VS Code, use `qmlls`, Qt's QML language server, to complete code and show errors as
+you type. In VS Code, install the [Qt Qml](https://marketplace.visualstudio.com/items?itemName=TheQtCompany.qt-qml)
+extension, it downloads `qmlls` for you.
+
+`qmlls` reads where Qt's and YASB's QML types are from `.qmlls.ini` in your config folder, and `qmllint` from
+`.qmllint.ini`. Without them every import shows as an error. The setup creates both. If they're missing, or you moved
+YASB or your config folder, run:
+
+```powershell
+yasbc write-qml-ini
+```
+
+It overwrites both files.
 
 ## Share your widget
 

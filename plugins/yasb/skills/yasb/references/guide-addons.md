@@ -22,6 +22,14 @@ Search YASB's widgets and yasb-addons by name, id, description, author or type:
 yasbc addons search clock
 ```
 
+See everything about one: its newest version, author, whole description, its folder in yasb-addons, the version you
+have, what changed in the newest version, and its homepage and release notes link if it has them. Add `--versions` to
+see only the versions you can install:
+
+```powershell
+yasbc addons show amnweb.clock
+```
+
 Install an addon by its id, the one the search shows:
 
 ```powershell
@@ -154,6 +162,10 @@ Put your widget, theme, layout or config in a public GitHub repository, with a `
 - `title` and `description`: text on one line each.
 - `version`: a whole number. Raise it for each update, so `yasbc addons update` offers it.
 - `released`: the date of this version, as `YYYY-MM-DD`.
+- `homepage`, optional: the addon's own page, such as its GitHub repository.
+- `releaseNotesUrl`, optional: the full notes of this version, such as its release on GitHub.
+
+`yasbc addons show` prints both links for an addon in yasb-addons. Each starts with `https://`.
 
 The repository holds the addon's QML file, named after the part of the id after the dot, such as `clock.qml`, or
 `config.yaml` for a config, and any other files it needs, such as icons, more QML files or a `qmldir`. Files and
@@ -163,8 +175,8 @@ A config can bring addons along, such as `widgets/yourname.clock`. One may keep 
 must be the name of its folder, exactly. Otherwise YASB takes it for a copy and doesn't update it, and yasb-addons
 rejects the config.
 
-Files your addon writes, such as its settings or a cache, must go in its [DataFolder](api/type-datafolder.md): not in
-the addon's folder, which an update replaces, and not in a path of your own in `%LOCALAPPDATA%\YASB`, which another
-addon can use too. yasb-addons requires it.
+Files your addon writes, such as its settings or a cache, must go in its [DataFolder](api/type-datafolder.md): not in the
+addon's folder, which an update replaces, and not in a path of your own in `%LOCALAPPDATA%\YASB`, which another addon
+can use too. yasb-addons requires it.
 
 To list it in the Addons window, it has to be in [amnweb/yasb-addons](https://github.com/amnweb/yasb-addons).

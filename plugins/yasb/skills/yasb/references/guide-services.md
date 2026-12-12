@@ -134,7 +134,7 @@ while it's needed.
 | [Network traffic](api/service-networktraffic.md) | Your download and upload speed, and the data each day and hour. |
 | [Notifications](api/service-notifications.md) | Your Windows notifications, opening and clearing them. |
 | [OBS](api/service-obs.md) | Recording and streaming in OBS Studio, and controlling them. |
-| [Power menu](api/service-powermenu.md) | The signed-in user, uptime, and locking, sleeping, restarting or shutting down. |
+| [Power menu](api/service-powermenu.md) | Uptime, and locking, sleeping, restarting or shutting down. |
 | [Power mode](api/service-powermode.md) | Windows' power mode on battery and plugged in, and changing it. |
 | [Power plan](api/service-powerplan.md) | Windows' power plans, and switching them. |
 | [Process](api/service-process.md) | Runs a program or command, and gives what it printed. |
@@ -144,6 +144,7 @@ while it's needed.
 | [System tray](api/service-systray.md) | The tray icons of your apps. |
 | [Taskbar](api/service-taskbar.md) | Pinned apps and open windows, switching and pinning them, and live window pictures. |
 | [Updates](api/service-updates.md) | Updates waiting from Windows Update, winget and Scoop, and installing them. |
+| [User](api/service-user.md) | The signed-in user's name, email, account type and picture. |
 | [Virtual desktops](api/service-windowsdesktops.md) | Windows' virtual desktops, switching them, and moving windows between them. |
 | [Volume](api/service-volume.md) | Your sound volume, output devices, and each app's volume. |
 | [Wallpapers](api/service-wallpapers.md) | Your wallpaper images, setting them with a transition, and thumbnails. |
