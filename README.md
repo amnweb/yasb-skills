@@ -1,8 +1,8 @@
 # YASB Skills
 
 An [Agent Skill](https://agentskills.io) for writing [YASB](https://github.com/amnweb/yasb) 3 widgets, themes and
-layouts with an AI coding agent, and packaging them as addons. It works with Claude Code, Codex, Gemini CLI, GitHub
-Copilot and other tools that support Agent Skills.
+layouts with an AI coding agent, and packaging them as addons. It works with Claude Code, Codex, Antigravity CLI,
+GitHub Copilot and other tools that support Agent Skills.
 
 The skill includes YASB's docs, a starter widget, theme and layouts, and a script that checks an addon and compiles
 its QML against YASB.
@@ -29,10 +29,10 @@ codex plugin marketplace add amnweb/yasb-skills
 codex plugin add yasb@yasb-skills
 ```
 
-In Gemini CLI:
+In Antigravity CLI:
 
 ```powershell
-gemini skills install https://github.com/amnweb/yasb-skills.git --path plugins/yasb/skills/yasb
+agy plugin install https://github.com/amnweb/yasb-skills/tree/main/plugins/yasb
 ```
 
 For GitHub Copilot, with the GitHub CLI:
@@ -54,12 +54,9 @@ Or copy the `plugins/yasb/skills/yasb` folder into your tool's skills folder:
 | --- | --- | --- |
 | Claude Code | `%USERPROFILE%\.claude\skills\yasb` | `.claude\skills\yasb` |
 | Codex | `%USERPROFILE%\.agents\skills\yasb` | `.agents\skills\yasb` |
-| Gemini CLI | `%USERPROFILE%\.gemini\skills\yasb` | `.gemini\skills\yasb` |
+| Antigravity CLI | `%USERPROFILE%\.gemini\config\skills\yasb` | `.agents\skills\yasb` |
 | GitHub Copilot CLI | `%USERPROFILE%\.copilot\skills\yasb` | `.github\skills\yasb` |
 | GitHub Copilot in VS Code | `%USERPROFILE%\.copilot\skills\yasb` | `.github\skills\yasb` |
-
-Codex, Gemini CLI and GitHub Copilot CLI also read `%USERPROFILE%\.agents\skills\yasb`, so one copy there works for all
-three.
 
 If your tool doesn't support skills, copy [templates/AGENTS.md](templates/AGENTS.md) into your YASB config folder
 (`%USERPROFILE%\.config\yasb`) and open the tool there.
