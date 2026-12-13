@@ -77,11 +77,12 @@ Each one is a mistake that breaks a widget or makes it look wrong.
     [DataFolder](references/api/type-datafolder.md) (`import Yasb.Common`): `DataFolder { id: dataFolder }`, then
     `FileStore.read(dataFolder.file("state.json"))`. In a singleton whose root is a `QtObject`, it goes in a property:
     `readonly property DataFolder dataFolder: DataFolder {}`. Don't name its id `data`, which shadows Item's `data`.
-    Never keep data in the widget's folder, which an addon update replaces, or in a file of your own choosing in
-    `%LOCALAPPDATA%\YASB`, where another widget can use the same name. Qt's `Settings` writes only INI, and
-    `XMLHttpRequest` can't read local files. Call FileStore directly: no `typeof` checks or fallbacks for a YASB
-    without it. Data every bar shows goes in a `pragma Singleton` file with a `qmldir`, as "One copy for every bar" in
-    [guide-writing-widgets.md](references/guide-writing-widgets.md) shows.
+    Save every file in the data folder and nowhere else: not in the widget's folder, which an addon update deletes, and
+    not in a file of your own in `%LOCALAPPDATA%\YASB`, where another widget can use the same name. yasb-addons doesn't
+    accept an addon that does. A script the widget runs saves there too: pass it the path from `dataFolder.file()`. Qt's
+    `Settings` writes only INI, and `XMLHttpRequest` can't read local files. Call FileStore directly: no `typeof` checks
+    or fallbacks for a YASB without it. Data every bar shows goes in a `pragma Singleton` file with a `qmldir`, as "One
+    copy for every bar" in [guide-writing-widgets.md](references/guide-writing-widgets.md) shows.
 12. **Paddings.** The FluentWinUI3 style sets each side's padding, so `padding`, `horizontalPadding` and
     `verticalPadding` on a `Button`, `ToolButton`, `CheckBox` or `ItemDelegate` change nothing. Set `leftPadding`,
     `rightPadding`, `topPadding` and `bottomPadding`.
@@ -124,7 +125,7 @@ An addon is a widget, theme, layout or config shared through yasb-addons or a Gi
 - In a config, an addon it brings along, such as `widgets/amnweb.clock`, may keep its own `manifest.json`, but its `id`
   must be the name of its folder, exactly. yasb-addons rejects the config otherwise.
 - No `.exe` or `.dll` files. Files and folders whose names start with a dot are left out.
-- Every file the addon writes goes in its DataFolder, as rule 11 says. yasb-addons requires it.
+- Every file the addon or its scripts save goes in its DataFolder, as rule 11 says. yasb-addons tests this.
 - For yasb-addons: a ZIP of the folder, a square screenshot of at least 800x800, and an About text for the form,
   as [guide-addons.md](references/guide-addons.md) describes.
 - Say in the About what the addon reads, sends or runs, such as a token file or a web service.
